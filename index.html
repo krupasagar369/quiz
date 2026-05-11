@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leadership & Risk Management Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- PARTICLE CANVAS -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- HEADER -->
+<header id="main-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">CORPORATE SEMINAR</div>
+        <div class="brand-sub">Leadership &amp; Risk Management</div>
+      </div>
+    </div>
+    <div class="live-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>
+      Live Interactive Quiz
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main id="main-content">
+
+  <!-- SCREEN: WELCOME -->
+  <div id="screen-welcome" class="screen active">
+    <div class="welcome-grid">
+      <div class="card glass-strong welcome-card">
+        <div class="live-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          Live Quiz · 10 Questions
+        </div>
+        <h1>Leadership<br>&amp; Risk Management<br><span class="text-gradient neon-text">Gamification</span></h1>
+        <p class="welcome-desc">A premium interactive quiz on Leadership &amp; Risk Management. Answer fast, climb the leaderboard, and prove your team's instincts under pressure.</p>
+        <div class="welcome-buttons">
+          <button class="btn-primary" onclick="App.goTo('register')">
+            Join Now
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+          <div class="team-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Team competition mode</span>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box"><div class="stat-val text-gradient">10</div><div class="stat-lbl">Questions</div></div>
+          <div class="stat-box"><div class="stat-val text-gradient">20s</div><div class="stat-lbl">Per Question</div></div>
+          <div class="stat-box"><div class="stat-val text-gradient">1000</div><div class="stat-lbl">Max Points</div></div>
+        </div>
+      </div>
+      <div class="card glass-strong qr-card">
+        <div class="qr-label">SCAN TO JOIN</div>
+        <div class="qr-box animate-pulse-glow" id="qr-container"></div>
+        <p class="qr-hint">Open this URL on any device to join the live game.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: REGISTER -->
+  <div id="screen-register" class="screen">
+    <div class="register-wrap">
+      <div class="card glass-strong">
+        <h2>Register to Play</h2>
+        <p class="sub-text">Enter your details to join the leaderboard.</p>
+        <div class="form-fields">
+          <div class="field-group">
+            <label class="field-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              FULL NAME *
+            </label>
+            <div class="field-input-wrap">
+              <input type="text" id="reg-name" placeholder="Jane Doe" autocomplete="off" oninput="App.validateForm()" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              EMAIL ADDRESS *
+            </label>
+            <div class="field-input-wrap">
+              <input type="email" id="reg-email" placeholder="jane@company.com" autocomplete="off" oninput="App.validateForm()" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+              DEPARTMENT / TEAM (OPTIONAL)
+            </label>
+            <div class="field-input-wrap">
+              <input type="text" id="reg-dept" placeholder="Operations" autocomplete="off" />
+            </div>
+          </div>
+          <button class="btn-primary btn-full" id="start-quiz-btn" onclick="App.startQuiz()" disabled>
+            Start Quiz
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: QUIZ -->
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-wrap">
+      <div class="quiz-topbar">
+        <div class="quiz-progress-group">
+          <span class="q-counter"><span id="q-num">1</span> <span class="muted">/ <span id="q-total">10</span></span></span>
+          <div class="progress-bar-wrap"><div class="progress-bar" id="q-progress-bar"></div></div>
+        </div>
+        <div class="score-badge-small">
+          <!-- Score hidden during quiz, shown only at end -->
+        </div>
+      </div>
+      <div class="card glass-strong question-card">
+        <div class="question-header">
+          <h2 id="question-text" class="question-text"></h2>
+          <div class="timer-circle-wrap">
+            <svg width="72" height="72" class="timer-svg">
+              <circle cx="36" cy="36" r="30" stroke="rgba(255,255,255,0.1)" stroke-width="6" fill="none"/>
+              <circle id="timer-ring" cx="36" cy="36" r="30" stroke="#38bdf8" stroke-width="6" fill="none" stroke-linecap="round"
+                stroke-dasharray="188.5" stroke-dashoffset="0" style="transition: stroke-dashoffset 1s linear, stroke 0.3s;"/>
+            </svg>
+            <div class="timer-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" id="timer-icon"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="timer-display">20</span>
+            </div>
+          </div>
+        </div>
+        <div class="options-grid" id="options-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: FINAL -->
+  <div id="screen-final" class="screen">
+    <div class="final-grid">
+      <div class="card glass-strong final-score-card">
+        <div class="crown-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="48" height="48" class="text-gradient"><path d="m2 4 3 12h14l3-12-6 5-4-5-4 5-6-5zm3 16h14"/></svg>
+        </div>
+        <h2 id="final-heading" class="final-heading"></h2>
+        <p id="final-subtext" class="sub-text"></p>
+        <div class="final-score-box">
+          <div class="final-score-label">Final Score</div>
+          <div id="final-score-val" class="final-score-val text-gradient neon-text"></div>
+          <div id="final-score-meta" class="final-score-meta"></div>
+        </div>
+        <div class="final-buttons">
+          <button class="btn-glass" onclick="App.retryQuiz()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+            Retry Quiz
+          </button>
+          <button class="btn-primary" onclick="App.goTo('thanks')">
+            Continue
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="card glass-strong leaderboard-card">
+        <div class="lb-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" style="color:var(--neon)"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <h3>Leaderboard</h3>
+        </div>
+        <div class="lb-table-wrap">
+          <div class="lb-table-head">
+            <div>Rank</div><div>Player</div><div class="hide-sm">Department</div><div class="text-right">Score</div>
+          </div>
+          <div class="lb-rows" id="lb-rows"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: THANKS -->
+  <div id="screen-thanks" class="screen">
+    <div class="thanks-wrap">
+      <div class="card glass-strong thanks-card">
+        <div class="thanks-icon" id="thanks-sparkle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="56" height="56" style="color:var(--neon)"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+        </div>
+        <h2 class="text-gradient neon-text thanks-title">Thank You</h2>
+        <p class="thanks-desc">Thanks for joining the Leadership &amp; Risk Management seminar. Your responses have been recorded.</p>
+        <button class="btn-primary" onclick="App.retryQuiz()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+          Play Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- CONFETTI CANVAS -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- QR CODE LIBRARY -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
