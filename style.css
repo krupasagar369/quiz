@@ -54,7 +54,7 @@ h1,h2,h3,h4 { font-family: 'poppins', 'Inter', system-ui, sans-serif; letter-spa
   -webkit-backdrop-filter: blur(10px);
 }
 
-.header-top {
+/* .header-top {
   display: flex;
   justify-content: flex-start;
   align-items: center;
@@ -69,17 +69,17 @@ h1,h2,h3,h4 { font-family: 'poppins', 'Inter', system-ui, sans-serif; letter-spa
 }
 
 .company-logo {
-  width: 82px;
-  height: 82px;
+  width: 102px;
+  height: 102px;
   object-fit: cover;
   border-radius: 14px;
-  background: #ffffff;
+  /* background: #ffffff; */
   padding: 4px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   flex-shrink: 0;
-}
+} */
 
-.company-text h2,
+/* .company-text h2,
 .company-text h3,
 .company-text h5 {
   margin: 0;
@@ -110,13 +110,18 @@ h1,h2,h3,h4 { font-family: 'poppins', 'Inter', system-ui, sans-serif; letter-spa
   color: rgba(255, 255, 255, 0.74);
   max-width: 680px;
   text-transform: none;
-}
+} */
 
-.seminar-block {
+/* .seminar-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
   text-align: center;
-  padding-top: 8px;
-  margin-top: 10px;
-  margin-bottom: 10px;
+  padding: 15px 0;
+  margin: 0 auto;
+  width: 100%;
 }
 
 .seminar-block h1 {
@@ -133,6 +138,45 @@ h1,h2,h3,h4 { font-family: 'poppins', 'Inter', system-ui, sans-serif; letter-spa
   font-weight: 600;
   color: #93c5fd;
   letter-spacing: 0.06em;
+} */
+
+.header-top {
+  width: 100%;
+}
+
+.company-brand {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  width: 100%;
+}
+
+.company-logo {
+  width: 102px;
+  height: 102px;
+  object-fit: cover;
+  border-radius: 14px;
+  padding: 4px;
+}
+
+.seminar-block {
+  text-align: center;
+  width: 100%;
+}
+
+.seminar-block h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: white;
+}
+
+.seminar-block p {
+  margin: 8px 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #93c5fd;
 }
 
 @media (max-width: 768px) {
