@@ -40,11 +40,11 @@ const QUESTIONS = [
 ];
 
 const QUESTION_TIME = 20;
-const MAX_POINTS    = 1000;
+const MAX_POINTS = 1000;
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4TKHeOA3uE_s4PCnLYgDQq5yhAlxUl_v2JmAth8oJjT2IjbCC6Ob_0cdRQrnbTogU/exec";
 const LB_KEY = "quiz_leaderboard_v1";
 const SHAPES = ["▲", "■", "●", "◆"];
-const OPTION_CLASSES = ["opt-0","opt-1","opt-2","opt-3"];
+const OPTION_CLASSES = ["opt-0", "opt-1", "opt-2", "opt-3"];
 
 /* ── APP STATE ───────────────────────────────────────────── */
 const state = {
@@ -56,7 +56,7 @@ const state = {
   timerInterval: null,
   timeLeft: QUESTION_TIME,
   answered: false,
-  answers: [],        // array of {chosen, correct, ms}
+  answers: [],
 };
 
 /* ── LOCAL STORAGE ───────────────────────────────────────── */
@@ -70,13 +70,16 @@ function saveLeaderboard(rows) {
 /* ── SCREEN NAVIGATION ───────────────────────────────────── */
 const App = {
   goTo(screen) {
+    if (window.sfx && sfx.click) sfx.click();
+
     document.querySelectorAll(".screen").forEach(s => {
       s.classList.remove("active");
-      // reset animation
       s.style.animation = "none";
     });
+
     const el = document.getElementById("screen-" + screen);
     if (!el) return;
+
     el.style.animation = "none";
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -87,32 +90,35 @@ const App = {
   },
 
   validateForm() {
-    const name  = document.getElementById("reg-name").value.trim();
+    const name = document.getElementById("reg-name").value.trim();
     const email = document.getElementById("reg-email").value.trim();
     const valid = name.length > 1 && /^\S+@\S+\.\S+$/.test(email);
     document.getElementById("start-quiz-btn").disabled = !valid;
   },
 
-  startQuiz() {
-    const name  = document.getElementById("reg-name").value.trim();
+  async startQuiz() {
+    const name = document.getElementById("reg-name").value.trim();
     const email = document.getElementById("reg-email").value.trim();
-    const dept  = document.getElementById("reg-dept").value.trim();
+    const dept = document.getElementById("reg-dept").value.trim();
     if (!name || !email) return;
+
     state.participant = { name, email, department: dept };
-    state.qIndex      = 0;
-    state.score       = 0;
-    state.correctCount= 0;
-    state.answers     = [];
-    state.startedAt   = Date.now();
+    state.qIndex = 0;
+    state.score = 0;
+    state.correctCount = 0;
+    state.answers = [];
+    state.startedAt = Date.now();
+
+    await showMusicButtonAndPlay();
+
     App.goTo("quiz");
     renderQuestion();
   },
 
   retryQuiz() {
-    // clear form
-    document.getElementById("reg-name").value  = "";
+    document.getElementById("reg-name").value = "";
     document.getElementById("reg-email").value = "";
-    document.getElementById("reg-dept").value  = "";
+    document.getElementById("reg-dept").value = "";
     document.getElementById("start-quiz-btn").disabled = true;
     App.goTo("welcome");
   }
@@ -122,25 +128,23 @@ const App = {
 function renderQuestion() {
   clearInterval(state.timerInterval);
   state.answered = false;
-  state.timeLeft  = QUESTION_TIME;
+  state.timeLeft = QUESTION_TIME;
 
-  const q     = QUESTIONS[state.qIndex];
+  const q = QUESTIONS[state.qIndex];
   const total = QUESTIONS.length;
 
-  document.getElementById("q-num").textContent   = state.qIndex + 1;
+  document.getElementById("q-num").textContent = state.qIndex + 1;
   document.getElementById("q-total").textContent = total;
   document.getElementById("question-text").textContent = q.q;
 
-  // progress bar
   const pct = (state.qIndex / total) * 100;
   document.getElementById("q-progress-bar").style.width = pct + "%";
 
-  // timer reset
   updateTimerDisplay(QUESTION_TIME);
 
-  // render options
   const grid = document.getElementById("options-grid");
   grid.innerHTML = "";
+
   q.options.forEach((opt, i) => {
     const btn = document.createElement("button");
     btn.className = "option-btn " + OPTION_CLASSES[i];
@@ -156,11 +160,15 @@ function renderQuestion() {
     grid.appendChild(btn);
   });
 
-  // start timer
   const startMs = Date.now();
   state.timerInterval = setInterval(() => {
     state.timeLeft--;
     updateTimerDisplay(state.timeLeft);
+
+    if (state.timeLeft <= 5 && state.timeLeft > 0 && window.sfx && sfx.tick) {
+      sfx.tick();
+    }
+
     if (state.timeLeft <= 0) {
       clearInterval(state.timerInterval);
       if (!state.answered) {
@@ -169,23 +177,19 @@ function renderQuestion() {
     }
   }, 1000);
 
-  // store timer start for speed calc
   state._qStartMs = Date.now();
 }
 
 function updateTimerDisplay(t) {
   document.getElementById("timer-display").textContent = t;
-  const ring      = document.getElementById("timer-ring");
-  const inner     = document.querySelector(".timer-inner");
-  const timerIcon = document.getElementById("timer-icon");
-  const circumference = 2 * Math.PI * 30; // 188.5
-  const offset    = (1 - t / QUESTION_TIME) * circumference;
+  const ring = document.getElementById("timer-ring");
+  const inner = document.querySelector(".timer-inner");
+  const circumference = 2 * Math.PI * 30;
+  const offset = (1 - t / QUESTION_TIME) * circumference;
   ring.style.strokeDashoffset = offset;
   const danger = t <= 5;
   ring.style.stroke = danger ? "#f87171" : "#38bdf8";
-  if (inner) {
-    inner.classList.toggle("danger", danger);
-  }
+  if (inner) inner.classList.toggle("danger", danger);
 }
 
 /* ── ANSWER PROCESSING ───────────────────────────────────── */
@@ -198,22 +202,24 @@ function pickAnswer(chosen) {
 
 function processAnswer(chosen, ms) {
   state.answered = true;
-  const q         = QUESTIONS[state.qIndex];
+  const q = QUESTIONS[state.qIndex];
   const isCorrect = chosen !== -1 && chosen === q.correct;
 
-  // Score calc (speed bonus, only if correct)
+  if (window.sfx) {
+    if (isCorrect && sfx.correct) sfx.correct();
+    else if (!isCorrect && sfx.wrong) sfx.wrong();
+  }
+
   const timeFrac = Math.max(0, 1 - ms / (QUESTION_TIME * 1000));
-  const points   = isCorrect ? Math.round(MAX_POINTS * (0.5 + 0.5 * timeFrac)) : 0;
-  state.score   += points;
+  const points = isCorrect ? Math.round(MAX_POINTS * (0.5 + 0.5 * timeFrac)) : 0;
+  state.score += points;
   if (isCorrect) state.correctCount++;
 
   state.answers.push({ chosen, correct: isCorrect, ms });
 
-  // Show correct/wrong highlighting on buttons
   const btns = document.querySelectorAll(".option-btn");
   btns.forEach((btn, i) => {
     btn.disabled = true;
-    // Remove shimmer
     const shimmer = btn.querySelector(".shimmer-layer");
     if (shimmer) shimmer.remove();
 
@@ -230,12 +236,11 @@ function processAnswer(chosen, ms) {
     }
   });
 
-  // Advance after a pause (shows correct/wrong highlight for 1.2s)
   setTimeout(() => {
     if (state.qIndex + 1 < QUESTIONS.length) {
       state.qIndex++;
       App.goTo("quiz");
-      setTimeout(renderQuestion, 50); // let animation play first
+      setTimeout(renderQuestion, 50);
     } else {
       finishQuiz();
     }
@@ -244,10 +249,11 @@ function processAnswer(chosen, ms) {
 
 /* ── FINISH & FINAL SCREEN ───────────────────────────────── */
 async function finishQuiz() {
-  const timeTaken = Math.round((Date.now() - state.startedAt) / 1000);
-  const p         = state.participant;
+  if (window.sfx && sfx.finish) sfx.finish();
 
-  // Save to leaderboard
+  const timeTaken = Math.round((Date.now() - state.startedAt) / 1000);
+  const p = state.participant;
+
   const row = {
     name: p.name,
     email: p.email,
@@ -256,10 +262,10 @@ async function finishQuiz() {
     correct: state.correctCount,
     submittedAt: new Date().toISOString(),
   };
+
   const lb = [...loadLeaderboard(), row].sort((a, b) => b.score - a.score).slice(0, 100);
   saveLeaderboard(lb);
 
-  // Submit to Google Sheets
   submitToGoogleSheets({
     name: p.name,
     email: p.email,
@@ -270,34 +276,27 @@ async function finishQuiz() {
     submittedAt: row.submittedAt,
   });
 
-  // Render final screen
   renderFinalScreen(lb);
-
-  // Confetti
   launchConfetti();
-
   App.goTo("final");
 }
 
 function renderFinalScreen(lb) {
-  const p       = state.participant;
+  const p = state.participant;
   const correct = state.correctCount;
-  const total   = QUESTIONS.length;
-  const score   = state.score;
+  const total = QUESTIONS.length;
+  const score = state.score;
 
-  // Rank
   const myRankIdx = lb.findIndex(r => r.email === p.email && r.score === score);
-  const myRank    = myRankIdx >= 0 ? myRankIdx + 1 : lb.length;
+  const myRank = myRankIdx >= 0 ? myRankIdx + 1 : lb.length;
 
-  // Heading
   const heading = correct >= 8 ? "Outstanding!" : correct >= 5 ? "Great job!" : "Good effort!";
   document.getElementById("final-heading").textContent = heading;
   document.getElementById("final-subtext").textContent = p.name + ", here's your final score.";
   document.getElementById("final-score-val").textContent = score.toLocaleString();
   document.getElementById("final-score-meta").textContent = correct + " / " + total + " correct · Rank #" + myRank;
 
-  // Leaderboard rows
-  const top  = lb.slice(0, 10);
+  const top = lb.slice(0, 10);
   const rows = document.getElementById("lb-rows");
   rows.innerHTML = "";
 
@@ -308,7 +307,7 @@ function renderFinalScreen(lb) {
 
   top.forEach((r, i) => {
     const isMe = r.email === p.email && r.score === score;
-    const row  = document.createElement("div");
+    const row = document.createElement("div");
     row.className = "lb-row" + (isMe ? " lb-me" : "");
     row.style.animationDelay = (i * 0.05) + "s";
 
@@ -335,7 +334,9 @@ async function submitToGoogleSheets(data) {
     timeTaken: data.timeTaken,
     submittedAt: data.submittedAt || new Date().toISOString(),
   };
+
   console.log("[submit] POST →", GOOGLE_SCRIPT_URL, payload);
+
   try {
     await fetch(GOOGLE_SCRIPT_URL, {
       method: "POST",
@@ -352,13 +353,13 @@ async function submitToGoogleSheets(data) {
 /* ── CONFETTI ────────────────────────────────────────────── */
 function launchConfetti() {
   const canvas = document.getElementById("confetti-canvas");
-  const ctx    = canvas.getContext("2d");
-  canvas.width  = window.innerWidth;
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 
   const pieces = [];
-  const colors = ["#38bdf8","#3b82f6","#a78bfa","#f472b6","#fbbf24","#34d399"];
-  const count  = 220;
+  const colors = ["#38bdf8", "#3b82f6", "#a78bfa", "#f472b6", "#fbbf24", "#34d399"];
+  const count = 220;
 
   for (let i = 0; i < count; i++) {
     pieces.push({
@@ -379,7 +380,9 @@ function launchConfetti() {
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     pieces.forEach(p => {
-      p.x += p.vx; p.y += p.vy; p.rot += p.rotV;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.rotV;
       if (frame > 90) p.alpha = Math.max(0, p.alpha - 0.015);
       ctx.save();
       ctx.globalAlpha = p.alpha;
@@ -399,11 +402,11 @@ function launchConfetti() {
 /* ── PARTICLES BACKGROUND ────────────────────────────────── */
 function initParticles() {
   const canvas = document.getElementById("particles-canvas");
-  const ctx    = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d");
   let W, H, particles;
 
   function resize() {
-    W = canvas.width  = window.innerWidth;
+    W = canvas.width = window.innerWidth;
     H = canvas.height = window.innerHeight;
   }
 
@@ -425,21 +428,23 @@ function initParticles() {
   function animate() {
     ctx.clearRect(0, 0, W, H);
     particles.forEach(p => {
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
-      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0) p.x = W;
+      if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H;
+      if (p.y > H) p.y = 0;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(148,194,240,${p.alpha})`;
       ctx.fill();
     });
 
-    // draw lines between close particles
     for (let i = 0; i < particles.length; i++) {
       for (let j = i + 1; j < particles.length; j++) {
         const dx = particles[i].x - particles[j].x;
         const dy = particles[i].y - particles[j].y;
-        const d  = Math.sqrt(dx * dx + dy * dy);
+        const d = Math.sqrt(dx * dx + dy * dy);
         if (d < 120) {
           ctx.beginPath();
           ctx.moveTo(particles[i].x, particles[i].y);
@@ -456,7 +461,10 @@ function initParticles() {
   resize();
   createParticles();
   animate();
-  window.addEventListener("resize", () => { resize(); createParticles(); });
+  window.addEventListener("resize", () => {
+    resize();
+    createParticles();
+  });
 }
 
 /* ── QR CODE ─────────────────────────────────────────────── */
@@ -490,7 +498,7 @@ function svgCrown(color) {
 }
 function svgMedal(color) {
   const c = color === "silver" ? "#cbd5e1" : "#d97706";
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" width="16" height="16"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`;
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" width="16" height="16">ircle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`;
 }
 
 /* ── UTILITY ─────────────────────────────────────────────── */
@@ -502,9 +510,132 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+/* ── SOUND EFFECTS (WebAudio, no external files needed) ─── */
+let _audioCtx = null;
+
+function getAudioCtx() {
+  if (!_audioCtx) {
+    _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (_audioCtx.state === "suspended") _audioCtx.resume();
+  return _audioCtx;
+}
+
+function tone(freq, dur = 0.15, type = "sine", gain = 0.15) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.value = gain;
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    osc.stop(ctx.currentTime + dur);
+  } catch (e) {}
+}
+
+const sfx = {
+  click: () => tone(520, 0.08, "triangle", 0.1),
+  correct: () => {
+    tone(660, 0.12, "sine", 0.18);
+    setTimeout(() => tone(880, 0.18, "sine", 0.18), 110);
+  },
+  wrong: () => {
+    tone(220, 0.18, "sawtooth", 0.15);
+    setTimeout(() => tone(160, 0.22, "sawtooth", 0.15), 120);
+  },
+  tick: () => tone(900, 0.03, "square", 0.05),
+  finish: () => {
+    [523, 659, 784, 1047].forEach((f, i) =>
+      setTimeout(() => tone(f, 0.18, "triangle", 0.18), i * 120)
+    );
+  },
+};
+
+/* ── BACKGROUND MUSIC ───────────────────────────────────── */
+let musicStarted = false;
+let musicMuted = false;
+
+function initBackgroundMusicToggle() {
+  const btn = document.getElementById("music-toggle");
+  const audio = document.getElementById("bg-music");
+  if (!btn || !audio) return;
+
+  btn.classList.add("hidden");
+  musicStarted = false;
+  musicMuted = false;
+  updateMusicToggleIcon();
+
+  btn.addEventListener("click", () => {
+    if (audio.muted || musicMuted) {
+      audio.muted = false;
+      musicMuted = false;
+    } else {
+      audio.muted = true;
+      musicMuted = true;
+    }
+    updateMusicToggleIcon();
+  });
+}
+
+async function showMusicButtonAndPlay() {
+  const btn = document.getElementById("music-toggle");
+  const audio = document.getElementById("bg-music");
+  if (!btn || !audio) return;
+
+  btn.classList.remove("hidden");
+
+  if (!musicStarted) {
+    try {
+      audio.volume = 0.35;
+      audio.muted = false;
+      await audio.play();
+      musicStarted = true;
+      musicMuted = false;
+      updateMusicToggleIcon();
+    } catch (err) {
+      console.warn("Audio play blocked:", err);
+      musicStarted = false;
+      musicMuted = true;
+      updateMusicToggleIcon();
+    }
+  }
+}
+
+function updateMusicToggleIcon() {
+  const btn = document.getElementById("music-toggle");
+  if (!btn) return;
+
+  if (musicMuted) {
+    btn.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5 6 9H3v6h3l5 4V5z"></path>
+        e x1="16" y1="9" x2="21" y2="14"></line>
+        e x1="21" y1="9" x2="16" y2="14"></line>
+      </svg>
+    `;
+    btn.setAttribute("aria-label", "Unmute background music");
+    btn.setAttribute("title", "Unmute");
+  } else {
+    btn.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5 6 9H3v6h3l5 4V5z"></path>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+        <path d="M18 6a8.5 8.5 0 0 1 0 12"></path>
+      </svg>
+    `;
+    btn.setAttribute("aria-label", "Mute background music");
+    btn.setAttribute("title", "Mute");
+  }
+}
+
 /* ── INIT ────────────────────────────────────────────────── */
 document.addEventListener("DOMContentLoaded", () => {
   initParticles();
   initQR();
+  initBackgroundMusicToggle();
   App.goTo("welcome");
 });

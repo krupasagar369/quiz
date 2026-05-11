@@ -36,7 +36,7 @@ body {
   overflow-x: hidden;
 }
 
-h1,h2,h3,h4 { font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; letter-spacing: -0.02em; }
+h1,h2,h3,h4 { font-family: 'poppins', 'Inter', system-ui, sans-serif; letter-spacing: -0.02em; }
 
 /* ── PARTICLES ───────────────────────────────────────────── */
 #particles-canvas {
@@ -45,7 +45,134 @@ h1,h2,h3,h4 { font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; lett
   pointer-events: none;
   z-index: 0;
 }
+#main-header {
+  width: 100%;
+  padding: 18px 24px 20px;
+  background: linear-gradient(180deg, rgba(10, 16, 40, 0.92), rgba(18, 25, 58, 0.82));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
 
+.header-top {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.company-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 100%;
+}
+
+.company-logo {
+  width: 82px;
+  height: 82px;
+  object-fit: cover;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+}
+
+.company-text h2,
+.company-text h3,
+.company-text h5 {
+  margin: 0;
+}
+
+.company-text h2 {
+  font-size: 1.5rem;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #C9A049;
+}
+
+.company-text h3 {
+  margin-top: 4px;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #2F9681;
+}
+
+.company-text h5 {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.74);
+  max-width: 680px;
+  text-transform: none;
+}
+
+.seminar-block {
+  text-align: center;
+  padding-top: 8px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.seminar-block h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #ffffff;
+}
+
+.seminar-block p {
+  margin: 8px 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #93c5fd;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 768px) {
+  #main-header {
+    padding: 16px 14px 18px;
+  }
+
+  .company-brand {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .company-logo {
+    width: 74px;
+    height: 74px;
+  }
+
+  .company-text h2 {
+    font-size: 1.2rem;
+  }
+
+  .company-text h3 {
+    font-size: 0.95rem;
+  }
+
+  .company-text h5 {
+    font-size: 0.76rem;
+  }
+
+  .seminar-block h1 {
+    font-size: 1.45rem;
+    letter-spacing: 0.08em;
+  }
+
+  .seminar-block p {
+    font-size: 0.92rem;
+  }
+}
 /* ── HEADER ──────────────────────────────────────────────── */
 #main-header {
   position: relative;
@@ -418,6 +545,43 @@ h1 {
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
+}
+
+
+.music-fab {
+  position: fixed;
+  top: 88px;
+  right: 20px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #f3f4ff;
+  background: radial-gradient(circle at 30% 30%, rgba(124, 92, 255, 0.45), rgba(58, 33, 122, 0.82));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 24px rgba(34, 12, 84, 0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 9999;
+  transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+}
+
+.music-fab:hover {
+  transform: scale(1.06);
+}
+
+.music-fab:active {
+  transform: scale(0.96);
+}
+
+.music-fab.hidden {
+  display: none;
+}
+
+.music-fab svg {
+  width: 24px;
+  height: 24px;
 }
 
 /* ── FINAL SCREEN ────────────────────────────────────────── */
